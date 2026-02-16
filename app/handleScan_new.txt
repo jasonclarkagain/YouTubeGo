@@ -1,0 +1,28 @@
+  const handleScan = async () => {
+    setIsScanning(true);
+    setScanProgress(10);
+    
+    // Simulate progress movement
+    const interval = setInterval(() => {
+      setScanProgress(prev => (prev < 90 ? prev + 5 : prev));
+    }, 500);
+
+    try {
+      const response = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ video_path: "test.mp4", depth: "Fast" })
+      });
+      const data = await response.json();
+      clearInterval(interval);
+      setScanProgress(100);
+      setTimeout(() => {
+        setIsScanning(false);
+        alert("Scan Complete: " + data.status);
+      }, 500);
+    } catch (err) {
+      clearInterval(interval);
+      setIsScanning(false);
+      alert("Backend offline!");
+    }
+  };

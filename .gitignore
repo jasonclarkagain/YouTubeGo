@@ -1,0 +1,28 @@
+# Node.js
+app/node_modules/
+app/package-lock.json   # if you want to ignore lock file (often committed, but up to you)
+
+# Rust
+**/target/
+**/Cargo.lock           # if you want to ignore lock file (usually committed for binaries)
+
+# Build outputs
+app/dist/
+app/build/
+app/my-app@0.0.0/
+app/vite/
+
+# Temporary files
+*.log
+*.tmp
+*.swp
+*~
+
+# IDE
+.vscode/
+.idea/
+
+# JSON reports (if temporary)
+*.json
+!Cargo.toml             # except manifest files
+!package.json

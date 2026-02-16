@@ -1,25 +1,10 @@
 # Multi-stage build for ContentGuard AI
-# Supports AMD64 and ARM64 architectures
-
-# Stage 1: Builder
 FROM rust:1.75-slim-bookworm AS builder
 
-# Install dependencies
+# Install build dependencies
 RUN apt-get update && apt-get install -y \
     pkg-config \
     libssl-dev \
-    libclang-dev \
-    clang \
-    llvm \
-    ffmpeg \
-    libavcodec-dev \
-    libavformat-dev \
-    libavfilter-dev \
-    libswscale-dev \
-    libvulkan-dev \
-    vulkan-tools \
-    cmake \
-    git \
     && rm -rf /var/lib/apt/lists/*
 
 # Set working directory
@@ -27,11 +12,18 @@ WORKDIR /build
 
 # Copy Cargo files first for better caching
 COPY Cargo.toml Cargo.lock ./
+
+# Create dummy main.rs to cache dependencies
+RUN mkdir -p src && echo 'fn main() {}' > src/main.rs
+
+# Build dependencies (this will be cached)
+RUN cargo build --release 2>/dev/null || true
+
+# Copy actual source code
 COPY src ./src
 
-# Build release binary
-ENV RUSTFLAGS="-C target-cpu=sandybridge -C opt-level=3"
-RUN cargo build --release --features "api,cli"
+# Build the actual binary
+RUN touch src/main.rs && cargo build --release
 
 # Stage 2: Runtime
 FROM debian:bookworm-slim AS runtime
@@ -40,10 +32,7 @@ FROM debian:bookworm-slim AS runtime
 RUN apt-get update && apt-get install -y \
     ca-certificates \
     ffmpeg \
-    libvulkan1 \
-    vulkan-tools \
-    && rm -rf /var/lib/apt/lists/* \
-    && apt-get clean
+    && rm -rf /var/lib/apt/lists/*
 
 # Create non-root user
 RUN groupadd -r contentguard && useradd -r -g contentguard contentguard
@@ -67,10 +56,5 @@ WORKDIR /app
 # Expose API port
 EXPOSE 8080
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD /app/contentguard health || exit 1
-
 # Default command
 ENTRYPOINT ["/app/contentguard"]
-CMD ["server", "--bind", "0.0.0.0:8080"]

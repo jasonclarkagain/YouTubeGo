@@ -1,0 +1,35 @@
+
+Port 5173 is in use, trying another one...
+
+  VITE v7.3.0  ready in 371 ms
+
+  ➜  Local:   http://localhost:5174/
+  ➜  Network: use --host to expose
+  ➜  press h + enter to show help
+^C
+                                                                                                          
+┌──(unknown㉿iknow)-[~/Desktop/YouTubeGo/app]
+└─$ npm run dev
+
+> my-app@0.0.0 dev
+> vite
+
+
+  VITE v7.3.0  ready in 365 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+  ➜  press h + enter to show help
+^C
+                                                                                                          
+┌──(unknown㉿iknow)-[~/Desktop/YouTubeGo/app]
+└─$ grep -r "Start Free Scan" src/
+src/App.tsx:      Start Free Scan
+src/App.tsx:              Start Free Scan
+src/App.tsx:            Start Free Scan
+                                                                                                          
+┌──(unknown㉿iknow)-[~/Desktop/YouTubeGo/app]
+└─$ grep -r "handleScan" src/ || grep -r "startAnalysis" src/
+                                                                                                          
+┌──(unknown㉿iknow)-[~/Desktop/YouTubeGo/app]
+└─$ 
